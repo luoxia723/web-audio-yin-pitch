@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>web-audio-yin-pitch — Minimal Live Microphone Demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0a0e17; color: #f3f6fc; max-width: 560px; margin: 48px auto; padding: 0 20px; line-height: 1.5; }
+    .card { background: #121927; border: 1px solid #243047; border-radius: 14px; padding: 24px; text-align: center; }
+    .note { font-size: 56px; font-weight: 700; color: #10b981; margin: 12px 0 4px; font-family: ui-monospace, monospace; }
+    .meta { color: #93a3ba; font-family: ui-monospace, monospace; font-size: 15px; margin-bottom: 20px; }
+    button { background: #10b981; color: #05080f; border: 0; border-radius: 10px; padding: 12px 22px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <h1>web-audio-yin-pitch</h1>
+  <p>Minimal browser-local Web Audio API YIN fundamental frequency demo. Audio stays 100% in your browser.</p>
+  <div class="card">
+    <div class="note" id="note">--</div>
+    <div class="meta" id="meta">0.0 Hz · 0 cents</div>
+    <button id="toggle" type="button">Start Microphone</button>
+  </div>
+  <p style="margin-top:20px;font-size:14px;color:#93a3ba;">
+    Full studio vocal range test, chromatic strobe tuner &amp; voice Hz analyzer:
+    <a href="https://notegauge.com/">notegauge.com</a>
+  </p>
+
+  <script src="../src/yin-pitch.js"></script>
+  <script>
+    const dsp = window.WebAudioYinPitch;
+    const tracker = dsp.createPitchTracker({ windowSize: 5 });
+    const btn = document.getElementById('toggle');
+    const noteEl = document.getElementById('note');
+    const metaEl = document.getElementById('meta');
+    let ctx = null, stream = null, analyser = null, buf = null, raf = 0;
+
+    async function toggle() {
+      if (ctx) {
+        cancelAnimationFrame(raf);
+        stream.getTracks().forEach(t => t.stop());
+        await ctx.close();
+        ctx = stream = analyser = null;
+        btn.textContent = 'Start Microphone';
+        return;
+      }
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = dsp.recommendedFftSize(ctx.sampleRate, 2048);
+      buf = new Float32Array(analyser.fftSize);
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      tracker.reset();
+      btn.textContent = 'Stop Microphone';
+      loop();
+    }
+
+    function loop() {
+      analyser.getFloatTimeDomainData(buf);
+      const raw = dsp.detectPitchYIN(buf, ctx.sampleRate, { minHz: 60, maxHz: 1300 });
+      const tracked = tracker.push(raw, performance.now());
+      if (tracked.voiced && tracked.noteInfo) {
+        const c = Math.round(tracked.noteInfo.cents);
+        noteEl.textContent = tracked.noteInfo.noteName;
+        metaEl.textContent = tracked.hz.toFixed(1) + ' Hz · ' + (c > 0 ? '+' + c : c) + 'c';
+      }
+      raf = requestAnimationFrame(loop);
+    }
+
+    btn.addEventListener('click', toggle);
+  </script>
+</body>
+</html>

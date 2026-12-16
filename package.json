@@ -1,0 +1,35 @@
+{
+  "name": "web-audio-yin-pitch",
+  "version": "1.0.0",
+  "description": "Zero-dependency sub-cent YIN fundamental frequency (F0) pitch detector, octave-jump tracker, and 6-type vocal range classifier for Web Audio API and Node.js.",
+  "main": "src/yin-pitch.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "web-audio",
+    "web-audio-api",
+    "pitch-detection",
+    "yin",
+    "fundamental-frequency",
+    "vocal-range",
+    "tuner",
+    "dsp",
+    "audio-analysis",
+    "music-information-retrieval"
+  ],
+  "homepage": "https://notegauge.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luoxia723/web-audio-yin-pitch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/luoxia723/web-audio-yin-pitch/issues"
+  },
+  "author": "NoteGauge Engineering (https://notegauge.com)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
