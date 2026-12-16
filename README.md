@@ -127,7 +127,8 @@ npm test
 ## References
 
 1. A. de Cheveigné & H. Kawahara (2002), *"YIN, a fundamental frequency estimator for speech and music,"* Journal of the Acoustical Society of America (JASA), 111(4), 1917–1930.
-2. Production browser implementation & acoustic benchmarks: [NoteGauge Accuracy & Methodology](https://notegauge.com/accuracy-and-methodology).
+2. Engineering deep dive (architecture, octave-jump suppression & Web Audio constraints): [How I Built a Sub-Cent Vocal Pitch & Range Studio in Pure Web Audio API (DEV Community)](https://dev.to/haihai_xiao_def9045a79894/how-i-built-a-sub-cent-vocal-pitch-range-studio-in-pure-web-audio-api-zero-backend-zero-483c).
+3. Production browser implementation & acoustic benchmarks: [NoteGauge Accuracy & Methodology](https://notegauge.com/accuracy-and-methodology).
 
 ## License
 
